@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Transporte - Ciudad Sorpresa</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <i class="fas fa-bus"></i>
+                Sistema de Transporte
+            </h1>
+        </div>
+    </header>
+
+    <!-- Buscador -->
+    <section class="buscador">
+        <div class="container">
+            <div class="buscador-card">
+                <h2>Busca rutas, revisa vehículos y reserva tu asiento</h2>
+                <p class="demo-text">(demo)</p>
+                
+                <div class="filtros-grid">
+                    <div class="filtro-group">
+                        <label>Origen</label>
+                        <select id="filtro-origen">
+                            <option value="">Seleccionar origen</option>
+                            <option value="Bogotá">Bogotá</option>
+                            <option value="Cali">Cali</option>
+                            <option value="Popayán">Popayán</option>
+                            <option value="Armenia">Armenia</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filtro-group">
+                        <label>Destino</label>
+                        <select id="filtro-destino">
+                            <option value="">Seleccionar destino</option>
+                            <option value="Medellín">Medellín</option>
+                            <option value="Pasto">Pasto</option>
+                            <option value="Ipiales">Ipiales</option>
+                            <option value="Pereira">Pereira</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filtro-group">
+                        <label>Horario</label>
+                        <select id="filtro-horario">
+                            <option value="">Cualquier horario</option>
+                            <option value="06:00 AM">06:00 AM</option>
+                            <option value="08:00 AM">08:00 AM</option>
+                            <option value="05:00 AM">05:00 AM</option>
+                            <option value="07:00 AM">07:00 AM</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-buscar" onclick="filtrarRutas()">
+                        <i class="fas fa-search"></i>
+                        Buscar rutas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rutas Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Rutas disponibles</h2>
+            <p class="section-subtitle">Realiza una búsqueda —</p>
+            <div class="rutas-grid" id="rutas-container">
+                <!-- Las rutas se cargan dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Vehículos Section -->
+    <section class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Vehículos (estado en tiempo real)</h2>
+            <div class="vehiculos-container" id="vehiculos-container">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Cargando...</p>
+                </div>
+            </div>
+            <div class="center">
+                <button class="btn btn-secondary" onclick="cargarEstadoVehiculos()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refrescar estado
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservar Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Reservar asiento</h2>
+            <div class="reserva-form compact">
+                <form id="form-reserva">
+                    <div class="form-group">
+                        <label for="ruta"><strong>Ruta ID</strong></label>
+                        <select id="ruta" name="ruta" required class="ruta-select">
+                            <option value="">-- Selecciona ruta --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nombre"><strong>Nombre pasajero</strong></label>
+                        <input type="text" id="nombre" name="nombre" placeholder="Ingresa tu nombre" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono"><strong>Teléfono</strong></label>
+                        <input type="tel" id="telefono" name="telefono" placeholder="Ingresa tu teléfono" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email"><strong>Email</strong></label>
+                        <input type="email" id="email" name="email" placeholder="Ingresa tu email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="asientos"><strong>Cantidad de asientos</strong></label>
+                        <input type="number" id="asientos" name="asientos" min="1" max="10" value="1" required>
+                    </div>
+
+                    <div class="form-group" id="info-ruta-container" style="display: none;">
+                        <div class="info-ruta">
+                            <h4>Información de la reserva:</h4>
+                            <p id="info-origen-destino"></p>
+                            <p id="info-precio"></p>
+                            <p id="info-asientos"></p>
+                            <p id="info-total"><strong>Total: $<span id="total-pago">0</span></strong></p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block reservar-btn">
+                        <i class="fas fa-ticket-alt"></i>
+                        Reservar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Demo educativa - Preparado para desplegar en Vercel - 2025</p>
+        </div>
+    </footer>
+
+    <!-- Modal de Confirmación -->
+    <div id="modal-confirmacion" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>¡Reserva Confirmada!</h3>
+            <div id="confirmacion-detalles"></div>
+            <button class="btn btn-primary" onclick="cerrarModal()">Aceptar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
