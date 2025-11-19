@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Transporte - Ciudad Sorpresa</title>
+    <title>Sistema de Transporte - Demo</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
@@ -13,8 +13,9 @@
         <div class="container">
             <h1 class="logo">
                 <i class="fas fa-bus"></i>
-                Sistema de Transporte
+                Transporte Ciudad Sorpresa
             </h1>
+            <div class="demo-badge">DEMO</div>
         </div>
     </header>
 
@@ -23,13 +24,13 @@
         <div class="container">
             <div class="buscador-card">
                 <h2>Busca rutas, revisa vehículos y reserva tu asiento</h2>
-                <p class="demo-text">(demo)</p>
+                <p class="demo-text">Sistema demo - Datos en memoria</p>
                 
                 <div class="filtros-grid">
                     <div class="filtro-group">
                         <label>Origen</label>
                         <select id="filtro-origen">
-                            <option value="">Seleccionar origen</option>
+                            <option value="">Todos los orígenes</option>
                             <option value="Bogotá">Bogotá</option>
                             <option value="Cali">Cali</option>
                             <option value="Popayán">Popayán</option>
@@ -40,7 +41,7 @@
                     <div class="filtro-group">
                         <label>Destino</label>
                         <select id="filtro-destino">
-                            <option value="">Seleccionar destino</option>
+                            <option value="">Todos los destinos</option>
                             <option value="Medellín">Medellín</option>
                             <option value="Pasto">Pasto</option>
                             <option value="Ipiales">Ipiales</option>
@@ -51,7 +52,7 @@
                     <div class="filtro-group">
                         <label>Horario</label>
                         <select id="filtro-horario">
-                            <option value="">Cualquier horario</option>
+                            <option value="">Todos los horarios</option>
                             <option value="06:00 AM">06:00 AM</option>
                             <option value="08:00 AM">08:00 AM</option>
                             <option value="05:00 AM">05:00 AM</option>
@@ -86,7 +87,7 @@
             <div class="vehiculos-container" id="vehiculos-container">
                 <div class="loading">
                     <i class="fas fa-spinner fa-spin"></i>
-                    <p>Cargando...</p>
+                    <p>Cargando estado de vehículos...</p>
                 </div>
             </div>
             <div class="center">
@@ -113,17 +114,17 @@
 
                     <div class="form-group">
                         <label for="nombre"><strong>Nombre pasajero</strong></label>
-                        <input type="text" id="nombre" name="nombre" placeholder="Ingresa tu nombre" required>
+                        <input type="text" id="nombre" name="nombre" placeholder="Ingresa tu nombre completo" required>
                     </div>
 
                     <div class="form-group">
                         <label for="telefono"><strong>Teléfono</strong></label>
-                        <input type="tel" id="telefono" name="telefono" placeholder="Ingresa tu teléfono" required>
+                        <input type="tel" id="telefono" name="telefono" placeholder="Ej: 3122809604" required>
                     </div>
 
                     <div class="form-group">
                         <label for="email"><strong>Email</strong></label>
-                        <input type="email" id="email" name="email" placeholder="Ingresa tu email" required>
+                        <input type="email" id="email" name="email" placeholder="Ej: usuario@email.com" required>
                     </div>
 
                     <div class="form-group">
@@ -133,17 +134,17 @@
 
                     <div class="form-group" id="info-ruta-container" style="display: none;">
                         <div class="info-ruta">
-                            <h4>Información de la reserva:</h4>
+                            <h4>Resumen de la reserva:</h4>
                             <p id="info-origen-destino"></p>
                             <p id="info-precio"></p>
                             <p id="info-asientos"></p>
-                            <p id="info-total"><strong>Total: $<span id="total-pago">0</span></strong></p>
+                            <p id="info-total"><strong>Total a pagar: $<span id="total-pago">0</span></strong></p>
                         </div>
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-block reservar-btn">
                         <i class="fas fa-ticket-alt"></i>
-                        Reservar
+                        Confirmar Reserva
                     </button>
                 </form>
             </div>
@@ -153,7 +154,8 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>Demo educativa - Preparado para desplegar en Vercel - 2025</p>
+            <p>Demo educativa - Sistema de transporte con datos en memoria - 2025</p>
+            <p>Preparado para desplegar en Vercel</p>
         </div>
     </footer>
 
@@ -161,9 +163,12 @@
     <div id="modal-confirmacion" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
+            <div class="confirmacion-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
             <h3>¡Reserva Confirmada!</h3>
             <div id="confirmacion-detalles"></div>
-            <button class="btn btn-primary" onclick="cerrarModal()">Aceptar</button>
+            <button class="btn btn-primary" onclick="cerrarModal()">Continuar</button>
         </div>
     </div>
 

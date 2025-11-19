@@ -152,12 +152,41 @@ function cargarSelectRutas() {
     });
 }
 
-// Selección desde cards
+// Selección desde cards - CORREGIDO para autocompletar
 function seleccionarRuta(rutaId) {
-    document.getElementById('ruta').value = rutaId;
-    actualizarInfoRuta();
-
+    const select = document.getElementById('ruta');
+    
+    // Establecer el valor del select
+    select.value = rutaId;
+    
+    // Disparar el evento change manualmente
+    const event = new Event('change', { bubbles: true });
+    select.dispatchEvent(event);
+    
+    // Scroll al formulario
     document.querySelector('.reserva-form').scrollIntoView({ behavior: 'smooth' });
+    
+    // Resaltar la ruta seleccionada
+    resaltarRutaSeleccionada(rutaId);
+}
+
+// Resaltar la ruta seleccionada visualmente
+function resaltarRutaSeleccionada(rutaId) {
+    // Quitar resaltado anterior
+    document.querySelectorAll('.ruta-card').forEach(card => {
+        card.style.border = '1px solid #e0e0e0';
+        card.style.boxShadow = '0 3px 10px rgba(0,0,0,0.1)';
+    });
+    
+    // Aplicar resaltado a la ruta seleccionada
+    const botones = document.querySelectorAll('.btn-success');
+    botones.forEach(boton => {
+        if (boton.getAttribute('onclick') === `seleccionarRuta(${rutaId})`) {
+            const card = boton.closest('.ruta-card');
+            card.style.border = '2px solid #e74c3c';
+            card.style.boxShadow = '0 0 15px rgba(231, 76, 60, 0.3)';
+        }
+    });
 }
 
 // Actualizar información de la ruta seleccionada
@@ -168,27 +197,33 @@ function actualizarInfoRuta() {
 
     if (rutaId) {
         const ruta = rutas.find(r => r.id == rutaId);
-        const total = ruta.precio * asientos;
+        
+        if (ruta) {
+            const total = ruta.precio * asientos;
 
-        document.getElementById('info-origen-destino').textContent =
-            `Ruta ${ruta.id}: ${ruta.origen} - ${ruta.destino}`;
+            document.getElementById('info-origen-destino').textContent =
+                `Ruta ${ruta.id}: ${ruta.origen} - ${ruta.destino}`;
 
-        document.getElementById('info-precio').textContent =
-            `Precio por asiento: $${ruta.precio.toLocaleString()}`;
+            document.getElementById('info-precio').textContent =
+                `Precio por asiento: $${ruta.precio.toLocaleString()}`;
 
-        document.getElementById('info-asientos').textContent =
-            `Asientos disponibles: ${ruta.asientos_disponibles}`;
+            document.getElementById('info-asientos').textContent =
+                `Asientos disponibles: ${ruta.asientos_disponibles}`;
 
-        document.getElementById('total-pago').textContent = total.toLocaleString();
+            document.getElementById('total-pago').textContent = total.toLocaleString();
 
-        infoContainer.style.display = 'block';
+            infoContainer.style.display = 'block';
 
-        const inputAsientos = document.getElementById('asientos');
-        inputAsientos.max = Math.min(10, ruta.asientos_disponibles);
+            const inputAsientos = document.getElementById('asientos');
+            inputAsientos.max = Math.min(10, ruta.asientos_disponibles);
 
-        if (asientos > ruta.asientos_disponibles) {
-            inputAsientos.value = ruta.asientos_disponibles;
-            actualizarInfoRuta();
+            if (asientos > ruta.asientos_disponibles) {
+                inputAsientos.value = ruta.asientos_disponibles;
+                actualizarInfoRuta(); // Actualizar recursivamente
+            }
+            
+            // Resaltar también desde el select
+            resaltarRutaSeleccionada(parseInt(rutaId));
         }
     } else {
         infoContainer.style.display = 'none';
@@ -240,6 +275,8 @@ document.getElementById('form-reserva').addEventListener('submit', async functio
             mostrarConfirmacion(reservaData, result);
             this.reset();
             document.getElementById('info-ruta-container').style.display = 'none';
+            
+            // Recargar datos actualizados
             await cargarRutas();
             cargarSelectRutas();
             cargarEstadoVehiculos();
@@ -252,32 +289,37 @@ document.getElementById('form-reserva').addEventListener('submit', async functio
     }
 });
 
-// Modal
+// Modal de confirmación
 function mostrarConfirmacion(reservaData, result) {
     const ruta = rutas.find(r => r.id == reservaData.ruta_id);
     const modal = document.getElementById('modal-confirmacion');
     const detalles = document.getElementById('confirmacion-detalles');
 
     detalles.innerHTML = `
-        <p><strong>Reserva #${result.id}</strong></p>
-        <p><strong>Pasajero:</strong> ${reservaData.nombre_pasajero}</p>
-        <p><strong>Ruta:</strong> ${ruta.origen} - ${ruta.destino}</p>
-        <p><strong>Asientos:</strong> ${reservaData.cantidad_asientos}</p>
-        <p><strong>Total pagado:</strong> $${result.total_pago.toLocaleString()}</p>
-        <p><strong>Estado:</strong> Confirmada ✅</p>
-        <p>Se ha enviado un correo de confirmación a ${reservaData.email}</p>
+        <div style="text-align: left; background: #f8f9fa; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+            <p><strong>Número de reserva:</strong> #${result.id}</p>
+            <p><strong>Pasajero:</strong> ${reservaData.nombre_pasajero}</p>
+            <p><strong>Ruta:</strong> ${ruta.origen} - ${ruta.destino}</p>
+            <p><strong>Asientos reservados:</strong> ${reservaData.cantidad_asientos}</p>
+            <p><strong>Total pagado:</strong> $${result.total_pago.toLocaleString()}</p>
+            <p><strong>Contacto:</strong> ${reservaData.email} | ${reservaData.telefono}</p>
+        </div>
+        <p style="color: #27ae60; font-weight: bold;">¡Reserva confirmada exitosamente! ✅</p>
     `;
 
     modal.style.display = 'block';
 }
 
+// Cerrar modal
 function cerrarModal() {
     document.getElementById('modal-confirmacion').style.display = 'none';
 }
 
+// Cerrar modal al hacer click fuera
 window.addEventListener('click', function (e) {
     const modal = document.getElementById('modal-confirmacion');
     if (e.target === modal) cerrarModal();
 });
 
+// Cerrar modal con la X
 document.querySelector('.close').addEventListener('click', cerrarModal);
