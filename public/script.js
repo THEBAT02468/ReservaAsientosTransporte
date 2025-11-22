@@ -1,6 +1,7 @@
-// Mostrar alerta de bienvenida al cargar la página
+// Reemplazar la función de alerta de bienvenida
 window.addEventListener('load', async function () {
-    alert('Bienvenido al Sistema de Transporte de la Ciudad Sorpresa');
+    // Mostrar mensaje de bienvenida personalizado
+    mostrarMensajeBienvenida();
 
     // Cargar rutas y ESPERAR antes de llenar el select
     await cargarRutas();
@@ -11,6 +12,41 @@ window.addEventListener('load', async function () {
     // Cargar vehículos
     cargarEstadoVehiculos();
 });
+
+// Función para mostrar mensaje de bienvenida personalizado
+function mostrarMensajeBienvenida() {
+    const welcomeHTML = `
+        <div class="welcome-overlay" id="welcome-overlay">
+            <div class="welcome-message">
+                <div style="font-size: 4rem; color: #3498db; margin-bottom: 1rem;">
+                    <i class="fas fa-bus"></i>
+                </div>
+                <h2>¡Bienvenido al Sistema de Transporte!</h2>
+                <p>Descubre rutas, revisa vehículos en tiempo real y reserva tus asientos de forma sencilla y segura.</p>
+                <p><strong>Demo educativa - Datos en memoria</strong></p>
+                <button class="welcome-close" onclick="cerrarMensajeBienvenida()">
+                    <i class="fas fa-play-circle"></i> Comenzar
+                </button>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', welcomeHTML);
+}
+
+// Función para cerrar el mensaje de bienvenida
+function cerrarMensajeBienvenida() {
+    const overlay = document.getElementById('welcome-overlay');
+    if (overlay) {
+        overlay.style.opacity = '0';
+        overlay.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => {
+            overlay.remove();
+        }, 300);
+    }
+}
+
+// El resto del código JavaScript permanece igual...
 
 // Variables globales
 let rutas = [];
